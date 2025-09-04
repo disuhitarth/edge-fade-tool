@@ -9,21 +9,23 @@ export interface ButtonProps
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = "default", size = "default", ...props }, ref) => {
-    const baseClasses = "inline-flex items-center justify-center whitespace-nowrap rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:pointer-events-none disabled:opacity-50"
+    const baseClasses = "inline-flex items-center justify-center whitespace-nowrap rounded-xl font-semibold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 active:scale-95"
     
     const variants = {
-      default: "bg-card text-card-foreground hover:bg-muted border border-border",
-      primary: "bg-gradient-primary text-white hover:opacity-90 shadow-primary",
-      secondary: "bg-muted text-muted-foreground hover:bg-muted/80",
-      outline: "border border-border bg-transparent hover:bg-muted",
-      ghost: "hover:bg-muted hover:text-foreground",
+      default: "bg-gradient-surface text-foreground hover:bg-surface border border-border shadow-hover hover:shadow-lg",
+      primary: "bg-gradient-primary text-white hover:shadow-glow-lg shadow-glow relative overflow-hidden group",
+      secondary: "bg-surface/80 text-muted-foreground hover:bg-surface hover:text-foreground border border-border/50 shadow-hover",
+      outline: "border-2 border-border bg-transparent hover:bg-gradient-glow/10 hover:border-primary/50 shadow-hover",
+      ghost: "hover:bg-gradient-glow/10 hover:text-foreground",
     }
     
     const sizes = {
-      default: "h-10 px-4 py-2",
-      sm: "h-9 px-3 text-xs",
-      lg: "h-12 px-8 text-base",
+      default: "h-11 px-6 py-2 text-sm",
+      sm: "h-9 px-4 text-xs",
+      lg: "h-14 px-8 text-base",
     }
+    
+    const isPrimary = variant === 'primary'
     
     return (
       <button
@@ -35,7 +37,14 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         )}
         ref={ref}
         {...props}
-      />
+      >
+        {isPrimary && (
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out" />
+        )}
+        <span className="relative z-10 flex items-center gap-2">
+          {props.children}
+        </span>
+      </button>
     )
   }
 )

@@ -1,8 +1,7 @@
 import React, { useCallback, useState, useRef } from 'react'
-import { Upload, Image as ImageIcon, AlertCircle } from 'lucide-react'
+import { Upload, Image as ImageIcon, AlertCircle, Sparkles, FileImage, CloudUpload } from 'lucide-react'
 import { cn, formatFileSize, validateImageFile } from '../lib/utils'
 import { Button } from './ui/button'
-import { Card } from './ui/card'
 import type { DropzoneState } from '../types'
 import { toast } from 'sonner'
 
@@ -29,7 +28,14 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
   const handleDragLeave = useCallback((e: React.DragEvent) => {
     e.preventDefault()
     e.stopPropagation()
-    setDragState('idle')
+    // Only set to idle if leaving the dropzone entirely
+    const rect = e.currentTarget.getBoundingClientRect()
+    const x = e.clientX
+    const y = e.clientY
+    
+    if (x < rect.left || x >= rect.right || y < rect.top || y >= rect.bottom) {
+      setDragState('idle')
+    }
   }, [])
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
@@ -97,58 +103,82 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
   const getStateStyles = () => {
     switch (dragState) {
       case 'dragOver':
-        return 'border-primary bg-primary/5 scale-102'
+        return 'border-primary/60 bg-gradient-glow/30 shadow-glow scale-102 backdrop-blur-md'
       case 'processing':
-        return 'border-primary bg-primary/10'
+        return 'border-primary/40 bg-gradient-glow/20 shadow-glow/50'
       case 'error':
-        return 'border-red-500 bg-red-500/5'
+        return 'border-red-400 bg-red-500/10 shadow-red-500/20'
       default:
-        return 'border-dashed border-border hover:border-primary/50 hover:bg-primary/5'
+        return 'border-border/50 hover:border-primary/40 hover:bg-gradient-glow/10 hover:shadow-glow/30'
     }
   }
 
   const getIconComponent = () => {
     switch (dragState) {
+      case 'dragOver':
+        return (
+          <div className="relative">
+            <CloudUpload className="h-16 w-16 sm:h-20 sm:w-20 text-primary animate-pulse" />
+            <div className="absolute inset-0 animate-ping">
+              <CloudUpload className="h-16 w-16 sm:h-20 sm:w-20 text-primary/30" />
+            </div>
+          </div>
+        )
       case 'processing':
-        return <ImageIcon className="h-12 w-12 text-primary animate-pulse" />
+        return (
+          <div className="relative">
+            <ImageIcon className="h-16 w-16 sm:h-20 sm:w-20 text-primary" />
+            <div className="absolute -top-2 -right-2">
+              <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+            </div>
+          </div>
+        )
       case 'error':
-        return <AlertCircle className="h-12 w-12 text-red-500" />
+        return <AlertCircle className="h-16 w-16 sm:h-20 sm:w-20 text-red-400" />
       default:
-        return <Upload className="h-12 w-12 text-muted-foreground animate-float" />
+        return (
+          <div className="relative group">
+            <div className="p-4 rounded-3xl bg-gradient-surface border border-border/50 group-hover:border-primary/30 transition-all duration-300">
+              <Upload className="h-12 w-12 sm:h-16 sm:w-16 text-muted-foreground group-hover:text-primary transition-colors animate-float" />
+            </div>
+            <Sparkles className="absolute -top-1 -right-1 h-6 w-6 text-primary opacity-0 group-hover:opacity-100 transition-opacity animate-pulse" />
+          </div>
+        )
     }
   }
 
   const getTitle = () => {
     switch (dragState) {
       case 'dragOver':
-        return 'Drop your image here'
+        return 'Drop it like it\'s hot! 🔥'
       case 'processing':
-        return 'Processing image...'
+        return 'Processing your masterpiece...'
       case 'error':
-        return 'Invalid file type'
+        return 'Oops! Wrong file type'
       default:
-        return 'Upload your image'
+        return 'Upload Your Image'
     }
   }
 
   const getDescription = () => {
     switch (dragState) {
       case 'dragOver':
-        return 'Release to upload'
+        return 'Release to start the magic ✨'
       case 'processing':
-        return 'Please wait while we process your image'
+        return 'Preparing your image for transformation'
       case 'error':
         return 'Please try again with a valid image file'
       default:
-        return 'Drag and drop an image here, or click to browse'
+        return 'Drag & drop your image here, or click to browse your files'
     }
   }
 
   return (
-    <Card className={cn('relative overflow-hidden', className)}>
+    <div className={cn('relative', className)}>
       <div
         className={cn(
-          'flex flex-col items-center justify-center p-12 text-center cursor-pointer transition-all duration-300',
+          'relative overflow-hidden rounded-3xl border-2 border-dashed transition-all duration-500 ease-out',
+          'cursor-pointer group',
           getStateStyles(),
           isProcessing && 'pointer-events-none opacity-75'
         )}
@@ -167,32 +197,65 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
           }
         }}
       >
-        <div className="mb-4">
-          {getIconComponent()}
+        {/* Background pattern */}
+        <div className="absolute inset-0 opacity-5">
+          <div className="absolute inset-0" style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+            backgroundSize: '30px 30px'
+          }} />
         </div>
         
-        <h3 className="text-xl font-semibold mb-2">
-          {getTitle()}
-        </h3>
-        
-        <p className="text-muted-foreground mb-6 max-w-sm">
-          {getDescription()}
-        </p>
-        
-        <div className="flex flex-col sm:flex-row gap-3">
-          <Button
-            variant="primary"
-            size="lg"
-            disabled={isProcessing}
-            className="min-w-[120px]"
-          >
-            {isProcessing ? 'Processing...' : 'Choose File'}
-          </Button>
-          
-          <div className="text-xs text-muted-foreground">
-            Supports: JPEG, PNG, GIF, WebP<br />
-            Max size: 50MB
+        {/* Main content */}
+        <div className="relative z-10 flex flex-col items-center justify-center p-8 sm:p-12 lg:p-16 text-center min-h-[280px] sm:min-h-[320px]">
+          <div className="mb-6 sm:mb-8">
+            {getIconComponent()}
           </div>
+          
+          <h3 className="text-xl font-bold mb-3 sm:mb-4">
+            {getTitle()}
+          </h3>
+          
+          <p className="text-base text-muted-foreground mb-8 sm:mb-10 max-w-sm leading-relaxed">
+            {getDescription()}
+          </p>
+          
+          <div className="space-y-4 w-full max-w-sm">
+            <Button
+              variant="primary"
+              size="lg"
+              disabled={isProcessing}
+              className="w-full h-12 sm:h-14 text-lg font-semibold shadow-glow-hover group"
+            >
+              {isProcessing ? (
+                <div className="flex items-center gap-3">
+                  <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                  Processing...
+                </div>
+              ) : (
+                <div className="flex items-center gap-3">
+                  <FileImage className="h-5 w-5 transition-transform group-hover:scale-110" />
+                  Choose Your Image
+                </div>
+              )}
+            </Button>
+            
+            <div className="flex items-center justify-center gap-2 text-xs text-subtle">
+              <div className="flex items-center gap-1">
+                <div className="w-2 h-2 rounded-full bg-green-400" />
+                <span>JPEG, PNG, GIF, WebP</span>
+              </div>
+              <span>•</span>
+              <div className="flex items-center gap-1">
+                <div className="w-2 h-2 rounded-full bg-blue-400" />
+                <span>Max 50MB</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        {/* Shimmer effect */}
+        <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-out">
+          <div className="h-full w-20 bg-gradient-to-r from-transparent via-white/10 to-transparent skew-x-12" />
         </div>
       </div>
 
@@ -205,15 +268,18 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
         aria-label="File input"
       />
       
-      {/* Loading overlay */}
+      {/* Processing overlay */}
       {isProcessing && (
-        <div className="absolute inset-0 bg-background/50 backdrop-blur-sm flex items-center justify-center">
-          <div className="flex items-center gap-2 text-primary">
-            <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-            <span className="text-sm font-medium">Processing...</span>
+        <div className="absolute inset-0 glass-morphism rounded-3xl flex items-center justify-center z-20">
+          <div className="text-center">
+            <div className="animate-pulse-glow p-4 rounded-2xl bg-gradient-primary/20 mb-4 mx-auto w-fit">
+              <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+            </div>
+            <p className="text-base font-semibold">Processing Image</p>
+            <p className="text-sm text-muted-foreground">Please wait...</p>
           </div>
         </div>
       )}
-    </Card>
+    </div>
   )
 }
